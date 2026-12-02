@@ -1,5 +1,6 @@
 import csv
 import copy
+import os
 import threading
 
 # --- 1. Sınıf Tanımları ---
@@ -26,6 +27,7 @@ class Scheduler:
     def __init__(self):
         self.processes = []
         self.context_switch_time = 0.001  # PDF Madde 'e' için
+        self.output_dir = "."  # Sonuç dosyalarının yazılacağı klasör
 
     def load_from_csv(self, filename):
         self.processes = []
@@ -42,7 +44,8 @@ class Scheduler:
 
     # --- RAPORLAMA FONKSİYONU ---
     def write_output(self, algo_name, process_list, history):
-        filename = f"{algo_name}_Results.txt"
+        os.makedirs(self.output_dir, exist_ok=True)
+        filename = os.path.join(self.output_dir, f"{algo_name}_Results.txt")
         with open(filename, "w", encoding="utf-8") as f:
             f.write(f"--- {algo_name} SONUÇLARI ---\n\n")
             
@@ -327,9 +330,13 @@ class Scheduler:
 if __name__ == "__main__":
     app = Scheduler()
     
-    # 1. Durum (CASE 1)
-    print("\n>>> CASE 1 ÇALIŞTIRILIYOR <<<\n")
-    app.load_from_csv("case2.csv") 
-    app.run_all_threaded() 
-
-    
+    # Her durum kendi klasörüne yazılır; böylece sonuçlar birbirinin üzerine yazılmaz.
+    cases = [
+        ("CASE 1", "case1.csv", "Sonuclar_Case1"),
+        ("CASE 2", "case2.csv", "Sonuclar_Case2"),
+    ]
+    for case_name, csv_file, output_dir in cases:
+        print(f"\n>>> {case_name} ÇALIŞTIRILIYOR <<<\n")
+        app.load_from_csv(csv_file)
+        app.output_dir = output_dir
+        app.run_all_threaded()
